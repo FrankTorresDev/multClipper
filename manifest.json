@@ -7,16 +7,16 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "imgs/dog2.jpg",
-      "48": "imgs/dog2.jpg",
-      "128": "imgs/dog2.jpg"
+      "16": "imgs/icon16.png",
+      "48": "imgs/icon48.png",
+      "128": "imgs/icon128.png"
     }
   },
 
   "icons": {
-    "16": "imgs/dog2.jpg",
-    "48": "imgs/dog2.jpg",
-    "128": "imgs/dog2.jpg"
+    "16": "imgs/icon16.png",
+    "48": "imgs/icon48.png",
+    "128": "imgs/icon128.png"
   },
 
   "permissions": ["storage","scripting", "activeTab", "clipboardWrite"],

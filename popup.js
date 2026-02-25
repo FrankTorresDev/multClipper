@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let history = [];
 
-  // ✅ clipboard helper (doesn't affect styling)
+  // clipboard helper 
   async function copyToClipboard(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ✅ visual feedback when copy succeeds (no layout changes)
+  // visual feedback when copy succeeds (no layout changes)
   function showCopySuccess(btn) {
     const originalBg = btn.style.backgroundColor;
     const originalTransform = btn.style.transform;
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 250);
   }
 
-  // ✅ ensure stable IDs in storage
+  // ensure stable IDs in storage
   function ensureClipIds(list) {
     let changed = false;
 
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     while (clipsDiv.firstChild) clipsDiv.removeChild(clipsDiv.firstChild);
   }
 
-  // ✅ your exact render logic/style, just wrapped as a function
+ 
   function renderClips(list) {
     clearClipsUI();
 
@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
       newCopyBtn.id = `cpyBtn-${index}`;
       newSingleClipDiv.appendChild(newCopyBtn);
 
-      // ✅ stable id for correct copy (works even when filtered)
+      // stable id for correct copy (works even when filtered)
       newCopyBtn.dataset.clipId = item.id;
 
       const svgNS = "http://www.w3.org/2000/svg";
@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
         newCopyBtn.style.backgroundColor = "transparent";
       });
 
-      // ✅ copy correct clip by id + success feedback
+      //  copy correct clip by id + success feedback
       newCopyBtn.addEventListener("click", async () => {
         const clipId = newCopyBtn.dataset.clipId;
 
@@ -249,12 +249,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ensured.changed) chrome.storage.local.set({ clipboardHistory: history });
 
     renderClips(history);
-
-    // ✅ SEARCH WIRING (only if input exists)
-    if (!searchInput) {
-      console.warn('Search input not found. Add <input id="clip-search" ...> to popup.html');
-      return;
-    }
 
     searchInput.addEventListener("input", () => {
       const q = searchInput.value.trim().toLowerCase();
