@@ -19,7 +19,7 @@
     "128": "imgs/dog2.jpg"
   },
 
-  "permissions": ["storage","scripting", "activeTab"],
+  "permissions": ["storage","scripting", "activeTab", "clipboardWrite"],
   "host_permissions": ["<all_urls>"],
 
   "background": {

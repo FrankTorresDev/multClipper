@@ -2,7 +2,7 @@ body{
     height: 300px;
     width: 250px;
     /* background-color: #414c54; */
-    background-color: #1F1F1F;
+    /*background-color: #1F1F1F;*/
     font-family: "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
 
@@ -40,10 +40,31 @@ h2{
     
 }
 
-#clear-list-btn{
-    background-color: transparent;
-    color: #B0B0B0;
-    height: 30px;
+#clear-list-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;          /* circle size */
+  height: 40px;
+  border-radius: 50%;   /* makes it circular */
+
+  border: none;         /* remove border */
+  outline: none;        /* remove focus outline (we’ll replace it below) */
+  padding: 0;
+
+  background: transparent; /* or set a color if you want */
+  cursor: pointer;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
 
 
+
+#searchbar-div {
+
+    margin: 5px;
 }
