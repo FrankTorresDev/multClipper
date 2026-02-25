@@ -1,3 +1,0 @@
-make the gui for each clip element that is created
-
-make the size of the window responsive (grows with each clip added up until certain point)
