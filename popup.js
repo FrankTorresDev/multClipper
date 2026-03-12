@@ -1,11 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
   const clipsDiv = document.getElementById("clips-div");
   const clearListBtn = document.getElementById("clear-list-btn");
-  const searchInput = document.getElementById("clip-search"); // must exist in popup.html
+  const searchInput = document.getElementById("clip-search");
 
   let history = [];
 
-  // clipboard helper 
   async function copyToClipboard(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -28,7 +27,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // visual feedback when copy succeeds (no layout changes)
   function showCopySuccess(btn) {
     const originalBg = btn.style.backgroundColor;
     const originalTransform = btn.style.transform;
@@ -42,7 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 250);
   }
 
-  // ensure stable IDs in storage
   function ensureClipIds(list) {
     let changed = false;
 
@@ -52,7 +49,9 @@ document.addEventListener("DOMContentLoaded", () => {
       changed = true;
       return {
         ...item,
-        id: crypto?.randomUUID?.() || `clip-${Date.now()}-${Math.random()}-${idx}`,
+        id:
+          crypto?.randomUUID?.() ||
+          `clip-${Date.now()}-${Math.random()}-${idx}`,
       };
     });
 
@@ -63,25 +62,88 @@ document.addEventListener("DOMContentLoaded", () => {
     while (clipsDiv.firstChild) clipsDiv.removeChild(clipsDiv.firstChild);
   }
 
- 
-  function renderClips(list) {
+  function renderEmptyState(message = "No clipped text yet") {
+    clearClipsUI();
+
+    const handlerDiv = document.createElement("div");
+    const handlerText = document.createElement("p");
+
+    clipsDiv.appendChild(handlerDiv);
+    handlerDiv.appendChild(handlerText);
+
+    handlerText.textContent = message;
+    Object.assign(handlerText.style, {
+      fontSize: "20px",
+      color: "whitesmoke",
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightMatchSafe(text, query) {
+    const safeText = escapeHtml(text || "");
+
+    if (!query) return safeText;
+
+    const escapedQuery = escapeRegExp(query);
+    const regex = new RegExp(`(${escapedQuery})`, "gi");
+
+    return safeText.replace(regex, "<mark>$1</mark>");
+  }
+
+  function getSnippetAroundMatch(text, query, leadChars = 10, tailChars = 65) {
+    const rawText = String(text || "");
+    const rawQuery = String(query || "").trim();
+
+    if (!rawQuery) return rawText;
+
+    const lowerText = rawText.toLowerCase();
+    const lowerQuery = rawQuery.toLowerCase();
+    const matchIndex = lowerText.indexOf(lowerQuery);
+
+    if (matchIndex === -1) return rawText;
+
+    const start = Math.max(0, matchIndex - leadChars);
+    const end = Math.min(
+      rawText.length,
+      matchIndex + rawQuery.length + tailChars
+    );
+
+    let snippet = rawText.slice(start, end);
+
+    if (start > 0) snippet = "..." + snippet;
+    if (end < rawText.length) snippet = snippet + "...";
+
+    return snippet;
+  }
+
+  function getDisplayText(text, query) {
+    if (!query) return String(text || "");
+    return getSnippetAroundMatch(text, query);
+  }
+
+  function renderClips(list, query = "") {
     clearClipsUI();
 
     if (!Array.isArray(list) || list.length === 0) {
-      const handlerDiv = document.createElement("div");
-      const handlerText = document.createElement("p");
-      clipsDiv.appendChild(handlerDiv);
-      handlerDiv.appendChild(handlerText);
-
-      handlerText.textContent = "No matching clips.";
-      Object.assign(handlerText.style, {
-        fontSize: "20px",
-        color: "whitesmoke",
-      });
+      renderEmptyState(query ? "No matching clips." : "No clipped text yet");
       return;
     }
 
     list.forEach((item, index) => {
+      const clipNumber = list.length - index;
+
       const newSingleClipDiv = document.createElement("div");
       newSingleClipDiv.id = `singleclip-${index}`;
       clipsDiv.prepend(newSingleClipDiv);
@@ -89,31 +151,47 @@ document.addEventListener("DOMContentLoaded", () => {
       Object.assign(newSingleClipDiv.style, {
         display: "flex",
         flexDirection: "row",
-        backgroundColor: "	#2C2C2C",
+        backgroundColor: "#2C2C2C",
         border: "0px solid black",
         borderRadius: "10px",
         marginBottom: "10px",
         alignItems: "center",
         flexWrap: "wrap",
         gap: "10px",
+        padding: "6px 8px",
       });
 
+      const newNumber = document.createElement("p");
       const newClip = document.createElement("p");
       const newCopyBtn = document.createElement("button");
       const newTime = document.createElement("p");
 
+      newNumber.id = `clip-number-${index}`;
+      newSingleClipDiv.appendChild(newNumber);
+      newNumber.textContent = `#${clipNumber}`;
+
+      Object.assign(newNumber.style, {
+        color: "#7EA6FF",
+        fontSize: "12px",
+        fontWeight: "600",
+        margin: "0 0 0 4px",
+        minWidth: "10px",
+      });
+
       newClip.id = `clip-${index}`;
       newSingleClipDiv.appendChild(newClip);
-      newClip.textContent = item["text"];
+
+      const displayText = getDisplayText(item["text"], query);
+      newClip.innerHTML = highlightMatchSafe(displayText, query);
 
       Object.assign(newClip.style, {
         fontSize: "14px",
         color: "whitesmoke",
         border: "0px solid black",
-        height: "45px",
-        width: "160px",
+        height: "40px",
+        width: "200px",
         marginBottom: "0px",
-        marginLeft: "7px",
+        marginLeft: "2px",
         marginTop: "4px",
         display: "-webkit-box",
         WebkitLineClamp: "2",
@@ -124,7 +202,6 @@ document.addEventListener("DOMContentLoaded", () => {
       newCopyBtn.id = `cpyBtn-${index}`;
       newSingleClipDiv.appendChild(newCopyBtn);
 
-      // stable id for correct copy (works even when filtered)
       newCopyBtn.dataset.clipId = item.id;
 
       const svgNS = "http://www.w3.org/2000/svg";
@@ -164,18 +241,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       Object.assign(newCopyBtn.style, {
         display: "flex",
-        alignitems: "center",
-        justifycontent: "center",
-        orderRadius: "100px",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: "100px",
         height: "40px",
         width: "40px",
         backgroundColor: "transparent",
         borderWidth: "0px",
-        borderradius: "50%",
         outline: "none",
         cursor: "pointer",
-        boxshadow: "none",
+        boxShadow: "none",
         padding: "5px",
+        marginLeft: "auto",
       });
 
       newCopyBtn.addEventListener("mouseenter", () => {
@@ -186,14 +263,19 @@ document.addEventListener("DOMContentLoaded", () => {
         newCopyBtn.style.backgroundColor = "transparent";
       });
 
-      //  copy correct clip by id + success feedback
       newCopyBtn.addEventListener("click", async () => {
         const clipId = newCopyBtn.dataset.clipId;
 
-        const { clipboardHistory } = await chrome.storage.local.get("clipboardHistory");
-        const fullList = Array.isArray(clipboardHistory) ? clipboardHistory : [];
+        const { clipboardHistory } = await chrome.storage.local.get(
+          "clipboardHistory"
+        );
+        const fullList = Array.isArray(clipboardHistory)
+          ? clipboardHistory
+          : [];
 
-        const found = fullList.find((c) => c && typeof c === "object" && c.id === clipId);
+        const found = fullList.find(
+          (c) => c && typeof c === "object" && c.id === clipId
+        );
         const textToCopy = found?.text ?? "";
 
         if (textToCopy) {
@@ -207,38 +289,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const time1 = item["time"];
       const date = new Date(time1);
-      const time2 = date.toLocaleTimeString("en-US", {
-        hour: "2-digit",
+
+      const formatted = date.toLocaleString("en-US", {
+        month: "2-digit",
+        day: "2-digit",
+        year: "2-digit",
+        hour: "numeric",
         minute: "2-digit",
-        hour12: false,
+        hour12: true,
       });
 
-      newTime.textContent = time2;
+      newTime.textContent = formatted;
       Object.assign(newTime.style, {
         color: "#A0A0A0",
-        marginLeft: "7px",
+        marginLeft: "32px",
         marginTop: "0px",
         marginBottom: "2px",
-        width: "50px",
+        width: "100px",
+        fontSize: "11px",
       });
     });
   }
 
-  // Load history and render once
   chrome.storage.local.get("clipboardHistory", (result) => {
-    if (!Array.isArray(result.clipboardHistory) || result.clipboardHistory.length === 0) {
-      const handlerDiv = document.createElement("div");
-      const handlerText = document.createElement("p");
-      clipsDiv.appendChild(handlerDiv);
-      handlerDiv.appendChild(handlerText);
-
-      handlerText.textContent = "No clipped text yet";
-      Object.assign(handlerText.style, {
-        fontSize: "20px",
-        color: "whitesmoke",
-      });
-
+    if (
+      !Array.isArray(result.clipboardHistory) ||
+      result.clipboardHistory.length === 0
+    ) {
       history = [];
+      renderEmptyState("No clipped text yet");
       return;
     }
 
@@ -246,28 +325,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const ensured = ensureClipIds(history);
     history = ensured.withIds;
-    if (ensured.changed) chrome.storage.local.set({ clipboardHistory: history });
+    if (ensured.changed) {
+      chrome.storage.local.set({ clipboardHistory: history });
+    }
 
-    renderClips(history);
+    renderClips(history, "");
 
     searchInput.addEventListener("input", () => {
-      const q = searchInput.value.trim().toLowerCase();
+      const q = searchInput.value.trim();
+
       if (!q) {
-        renderClips(history);
+        renderClips(history, "");
         return;
       }
+
       const filtered = history.filter((item) =>
-        (item?.text || "").toLowerCase().includes(q)
+        (item?.text || "").toLowerCase().includes(q.toLowerCase())
       );
-      renderClips(filtered);
+
+      renderClips(filtered, q);
     });
   });
 
-  // Clear all clips
   clearListBtn.onclick = function () {
     chrome.storage.local.remove("clipboardHistory");
     clearClipsUI();
     history = [];
     if (searchInput) searchInput.value = "";
+    renderEmptyState("No clipped text yet");
   };
 });

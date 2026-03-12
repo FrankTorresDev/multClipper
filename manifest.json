@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MultiClip App",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Multi-copy clipboard manager that saves multiple copied texts and lets you reuse them anytime.",
 
   "action": {
@@ -19,7 +19,7 @@
     "128": "imgs/icon128.png"
   },
 
-  "permissions": ["storage","scripting", "activeTab", "clipboardWrite"],
+  "permissions": ["storage", "clipboardWrite"],
   "host_permissions": ["<all_urls>"],
 
   "background": {

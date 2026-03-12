@@ -68,3 +68,10 @@ button:focus:not(:focus-visible) {
 
     margin: 5px;
 }
+
+mark {
+  background-color: #3b82f6;
+  color: white;
+  padding: 0 2px;
+  border-radius: 3px;
+}
